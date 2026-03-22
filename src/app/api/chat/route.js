@@ -123,8 +123,8 @@ Rules:
       maxTokens: 512,
     });
 
-    // Stream response in small chunks for a natural flow effect
-    const chunks = chunkText(text, 5);
+    // Stream response in small chunks for a smooth typing flow
+    const chunks = chunkText(text, 2);
 
     const stream = new ReadableStream({
       async pull(controller) {
@@ -140,7 +140,7 @@ Rules:
 
         for (const chunk of chunks) {
           send({ type: "text-delta", id: "0", delta: chunk });
-          await new Promise((r) => setTimeout(r, 30));
+          await new Promise((r) => setTimeout(r, 60));
         }
 
         send({ type: "text-end", id: "0" });

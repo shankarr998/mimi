@@ -8,6 +8,8 @@ import {
   Stack,
   Avatar,
   Chip,
+  Skeleton,
+  LinearProgress,
   useTheme,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -191,7 +193,7 @@ function getMessageText(msg) {
 export default function ChatPage() {
   const { messages, status, sendMessage, setMessages, error, stop } =
     useChat({
-      experimental_throttle: 100,
+      experimental_throttle: 50,
     });
   const [input, setInput] = useState("");
   const bottomRef = useRef(null);
@@ -346,6 +348,20 @@ export default function ChatPage() {
           <Box sx={{ width: 32 }} />
         )}
       </Box>
+
+      {/* Loading progress bar */}
+      {isLoading && (
+        <LinearProgress
+          sx={{
+            height: 2,
+            flexShrink: 0,
+            zIndex: 11,
+            "& .MuiLinearProgress-bar": {
+              animationDuration: "1.5s",
+            },
+          }}
+        />
+      )}
 
       {/* Messages area */}
       <Box
@@ -533,6 +549,7 @@ export default function ChatPage() {
                         width: 28,
                         height: 28,
                         bgcolor: "primary.main",
+                        mt: 0.5,
                         flexShrink: 0,
                       }}
                     >
@@ -548,9 +565,45 @@ export default function ChatPage() {
                         bgcolor: isLight
                           ? "grey.100"
                           : "rgba(255,255,255,0.06)",
+                        minWidth: { xs: 180, md: 240 },
                       }}
                     >
                       <TypingDots />
+                      <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+                        <Skeleton
+                          variant="text"
+                          width="90%"
+                          animation="wave"
+                          sx={{
+                            fontSize: "0.85rem",
+                            bgcolor: isLight
+                              ? "rgba(0,0,0,0.07)"
+                              : "rgba(255,255,255,0.07)",
+                          }}
+                        />
+                        <Skeleton
+                          variant="text"
+                          width="70%"
+                          animation="wave"
+                          sx={{
+                            fontSize: "0.85rem",
+                            bgcolor: isLight
+                              ? "rgba(0,0,0,0.07)"
+                              : "rgba(255,255,255,0.07)",
+                          }}
+                        />
+                        <Skeleton
+                          variant="text"
+                          width="45%"
+                          animation="wave"
+                          sx={{
+                            fontSize: "0.85rem",
+                            bgcolor: isLight
+                              ? "rgba(0,0,0,0.07)"
+                              : "rgba(255,255,255,0.07)",
+                          }}
+                        />
+                      </Stack>
                     </Box>
                   </Box>
                 </motion.div>
