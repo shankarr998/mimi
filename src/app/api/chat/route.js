@@ -49,6 +49,26 @@ function isRateLimited(ip) {
   return entry.count > RATE_LIMIT_MAX;
 }
 
+// Split text into chunks of ~5 words each for natural streaming
+function chunkText(text, wordsPerChunk = 5) {
+  const words = text.split(/(\s+)/);
+  const chunks = [];
+  let current = "";
+  let wordCount = 0;
+
+  for (const segment of words) {
+    current += segment;
+    if (segment.trim()) wordCount++;
+    if (wordCount >= wordsPerChunk) {
+      chunks.push(current);
+      current = "";
+      wordCount = 0;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
 export const maxDuration = 60;
 
 export async function POST(req) {
@@ -95,7 +115,7 @@ Rules:
 - If asked something unrelated, politely redirect to Shankar's professional profile.
 `;
 
-    // Use generateText for reliable complete responses (avoids NVIDIA stream drops)
+    // Use generateText for reliable responses (NVIDIA NIM streaming can drop)
     const { text } = await generateText({
       model: nvidia.chat("meta/llama-3.1-8b-instruct"),
       system: systemPrompt,
@@ -103,17 +123,26 @@ Rules:
       maxTokens: 512,
     });
 
-    // Send as UIMessage stream format so useChat can consume it
+    // Stream response in small chunks for a natural flow effect
+    const chunks = chunkText(text, 5);
+
     const stream = new ReadableStream({
-      start(controller) {
+      async pull(controller) {
         const encoder = new TextEncoder();
         const send = (data) =>
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
+          );
 
         send({ type: "start" });
         send({ type: "start-step" });
         send({ type: "text-start", id: "0" });
-        send({ type: "text-delta", id: "0", delta: text });
+
+        for (const chunk of chunks) {
+          send({ type: "text-delta", id: "0", delta: chunk });
+          await new Promise((r) => setTimeout(r, 30));
+        }
+
         send({ type: "text-end", id: "0" });
         send({ type: "finish-step" });
         send({ type: "finish", finishReason: "stop" });

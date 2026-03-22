@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
 import { resume } from "@/data/resume";
 import { appleEase } from "@/utils/animations";
+import skillIcons from "./skillIcons";
 
 export default function Skills() {
   return (
@@ -45,13 +46,17 @@ export default function Skills() {
                 </Typography>
 
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                  {group.items.map((skill, j) => (
-                    <Chip
-                      key={j}
-                      label={skill}
-                      size="small"
-                    />
-                  ))}
+                  {group.items.map((skill, j) => {
+                    const Icon = skillIcons[skill];
+                    return (
+                      <Chip
+                        key={j}
+                        label={skill}
+                        size="small"
+                        icon={Icon ? <Icon /> : undefined}
+                      />
+                    );
+                  })}
                 </Box>
               </motion.div>
             </Grid>

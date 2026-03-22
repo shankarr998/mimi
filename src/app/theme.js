@@ -99,6 +99,11 @@ export function getTheme(mode) {
               background: isLight ? "#e8e8ed" : "rgba(255,255,255,0.1)",
             },
           },
+          icon: {
+            fontSize: "0.875rem",
+            marginLeft: 6,
+            color: "inherit",
+          },
         },
       },
       MuiButton: {

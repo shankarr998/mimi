@@ -190,12 +190,14 @@ function getMessageText(msg) {
 
 export default function ChatPage() {
   const { messages, status, sendMessage, setMessages, error, stop } =
-    useChat();
+    useChat({
+      experimental_throttle: 100,
+    });
   const [input, setInput] = useState("");
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
   const scrollContainerRef = useRef(null);
-  const [isNearBottom, setIsNearBottom] = useState(true);
+  const isNearBottom = useRef(true);
   const theme = useTheme();
   const isLight = theme.palette.mode === "light";
 
@@ -211,17 +213,17 @@ export default function ChatPage() {
         const threshold = 100;
         const atBottom =
           el.scrollHeight - el.scrollTop - el.clientHeight < threshold;
-        setIsNearBottom(atBottom);
+        isNearBottom.current = atBottom;
       }
       scrollTicking.current = false;
     });
   }, []);
 
   useEffect(() => {
-    if (isNearBottom) {
+    if (isNearBottom.current) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, isLoading, isNearBottom]);
+  }, [messages, isLoading]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -231,7 +233,7 @@ export default function ChatPage() {
     if (!text.trim() || isLoading) return;
     sendMessage({ text: text.trim() });
     setInput("");
-    setIsNearBottom(true);
+    isNearBottom.current = true;
   };
 
   const handleKeyDown = (e) => {
@@ -243,7 +245,7 @@ export default function ChatPage() {
 
   const handleSuggestedPrompt = (prompt) => {
     sendMessage({ text: prompt });
-    setIsNearBottom(true);
+    isNearBottom.current = true;
   };
 
   const handleReset = () => {

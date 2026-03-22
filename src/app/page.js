@@ -6,6 +6,7 @@ import Experience from "@/components/Experience/Experience";
 import Skills from "@/components/Skills/Skills";
 import Education from "@/components/Education/Education";
 import Contact from "@/components/Contact/Contact";
+import ChatPromptBubble from "@/components/ChatPromptBubble/ChatPromptBubble";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
         <Education />
         <Contact />
       </Box>
+      <ChatPromptBubble />
     </>
   );
 }
