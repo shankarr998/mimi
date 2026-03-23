@@ -183,6 +183,31 @@ const MessageBubble = memo(function MessageBubble({ msg }) {
   );
 });
 
+function useKeyboardHeight() {
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const onResize = () => {
+      const kbHeight = window.innerHeight - vv.height;
+      setKeyboardHeight(kbHeight > 0 ? kbHeight : 0);
+    };
+
+    vv.addEventListener("resize", onResize);
+    vv.addEventListener("scroll", onResize);
+
+    return () => {
+      vv.removeEventListener("resize", onResize);
+      vv.removeEventListener("scroll", onResize);
+    };
+  }, []);
+
+  return keyboardHeight;
+}
+
 function getMessageText(msg) {
   return (msg.parts ?? [])
     .filter((p) => p.type === "text")
@@ -203,6 +228,7 @@ export default function ChatPage() {
   const theme = useTheme();
   const isLight = theme.palette.mode === "light";
 
+  const keyboardHeight = useKeyboardHeight();
   const isLoading = status === "streaming" || status === "submitted";
 
   const scrollTicking = useRef(false);
@@ -228,7 +254,20 @@ export default function ChatPage() {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    if (keyboardHeight > 0 && isNearBottom.current) {
+      requestAnimationFrame(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  }, [keyboardHeight]);
+
+  useEffect(() => {
+    const isDesktop = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+    if (isDesktop) {
+      inputRef.current?.focus();
+    }
   }, []);
 
   const send = (text) => {
@@ -253,7 +292,12 @@ export default function ChatPage() {
   const handleReset = () => {
     setMessages([]);
     setInput("");
-    setTimeout(() => inputRef.current?.focus(), 100);
+    const isDesktop = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+    if (isDesktop) {
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }
   };
 
   const handleRetry = () => {
@@ -273,9 +317,12 @@ export default function ChatPage() {
       sx={{
         display: "flex",
         flexDirection: "column",
-        height: "100dvh",
         bgcolor: "background.default",
-        position: "relative",
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: keyboardHeight,
         overflowX: "hidden",
       }}
     >
@@ -302,8 +349,8 @@ export default function ChatPage() {
           aria-label="Back to portfolio"
           sx={{
             color: "text.secondary",
-            width: 32,
-            height: 32,
+            width: { xs: 44, md: 32 },
+            height: { xs: 44, md: 32 },
             "&:hover": { color: "text.primary" },
           }}
         >
@@ -337,15 +384,15 @@ export default function ChatPage() {
             aria-label="New conversation"
             sx={{
               color: "text.secondary",
-              width: 32,
-              height: 32,
+              width: { xs: 44, md: 32 },
+              height: { xs: 44, md: 32 },
               "&:hover": { color: "text.primary" },
             }}
           >
             <AddCommentOutlinedIcon sx={{ fontSize: 17 }} />
           </IconButton>
         ) : (
-          <Box sx={{ width: 32 }} />
+          <Box sx={{ width: { xs: 44, md: 32 } }} />
         )}
       </Box>
 
@@ -370,6 +417,8 @@ export default function ChatPage() {
         sx={{
           flex: 1,
           overflowY: "auto",
+          overscrollBehavior: "contain",
+          WebkitOverflowScrolling: "touch",
           display: "flex",
           flexDirection: "column",
           position: "relative",
@@ -681,7 +730,11 @@ export default function ChatPage() {
       <Box
         sx={{
           px: { xs: 1.5, md: 3 },
-          py: 1.5,
+          pt: 1.5,
+          pb:
+            keyboardHeight > 0
+              ? 1.5
+              : "calc(12px + env(safe-area-inset-bottom, 0px))",
           borderTop: `0.5px solid ${theme.palette.divider}`,
           bgcolor: isLight
             ? "rgba(251,251,253,0.8)"
@@ -721,7 +774,7 @@ export default function ChatPage() {
               sx={{
                 "& .MuiOutlinedInput-root": {
                   borderRadius: "24px",
-                  fontSize: "0.9rem",
+                  fontSize: "1rem",
                   color: "text.primary",
                   bgcolor: isLight
                     ? "rgba(0,0,0,0.03)"
