@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
+import { logChatInteraction } from "@/lib/logging";
 import fs from "fs";
 import path from "path";
 
@@ -122,6 +124,22 @@ Rules:
       messages: toCoreMessages(trimmedMessages),
       maxTokens: 512,
     });
+
+    // Extract the latest user question for logging
+    const userId = req.headers.get("x-mimi-uid") || "anonymous";
+    const userAgent = req.headers.get("user-agent") || "";
+    const lastUserMessage = [...messages]
+      .reverse()
+      .find((m) => m.role === "user");
+    const question = lastUserMessage
+      ? (lastUserMessage.parts ?? [])
+          .filter((p) => p.type === "text")
+          .map((p) => p.text)
+          .join("")
+      : "";
+
+    // Log interaction to Neon DB after response is sent (non-blocking)
+    after(logChatInteraction({ userId, question, answer: text, ip, userAgent }));
 
     // Stream response in small chunks for a smooth typing flow
     const chunks = chunkText(text, 2);

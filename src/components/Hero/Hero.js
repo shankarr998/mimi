@@ -3,12 +3,15 @@ import { useRef } from "react";
 import { Box, Typography, Button, Stack, useTheme } from "@mui/material";
 import { motion, useScroll, useTransform } from "framer-motion";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import Link from "next/link";
 import { resume } from "@/data/resume";
 import { appleEase } from "@/utils/animations";
 
 export default function Hero() {
   const ref = useRef(null);
   const theme = useTheme();
+  const isLight = theme.palette.mode === "light";
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -16,6 +19,8 @@ export default function Hero() {
 
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -30]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
+
+  const glowColor = isLight ? "0,113,227" : "41,151,255";
 
   return (
     <Box
@@ -40,10 +45,9 @@ export default function Hero() {
           width: { xs: 400, md: 700 },
           height: { xs: 400, md: 700 },
           borderRadius: "50%",
-          background:
-            theme.palette.mode === "light"
-              ? "radial-gradient(circle, rgba(0,113,227,0.04) 0%, transparent 70%)"
-              : "radial-gradient(circle, rgba(41,151,255,0.04) 0%, transparent 70%)",
+          background: isLight
+            ? "radial-gradient(circle, rgba(0,113,227,0.04) 0%, transparent 70%)"
+            : "radial-gradient(circle, rgba(41,151,255,0.04) 0%, transparent 70%)",
           pointerEvents: "none",
         }}
       />
@@ -116,7 +120,7 @@ export default function Hero() {
                 lineHeight: 1.6,
               }}
             >
-              Building scalable frontends & AI-powered experiences
+              Building scalable frontends &amp; AI-powered experiences
               that ship real business value.
             </Typography>
           </motion.div>
@@ -133,6 +137,40 @@ export default function Hero() {
               justifyContent="center"
               alignItems="center"
             >
+              {/* AI Agent CTA — primary standout */}
+              <Button
+                component={Link}
+                href="/chat"
+                variant="contained"
+                startIcon={<SmartToyOutlinedIcon sx={{ fontSize: 18 }} />}
+                sx={{
+                  px: 3.5,
+                  py: 1.5,
+                  borderRadius: "14px",
+                  fontSize: "0.95rem",
+                  fontWeight: 600,
+                  textTransform: "none",
+                  background: `linear-gradient(135deg, rgba(${glowColor},1) 0%, rgba(${glowColor},0.8) 100%)`,
+                  boxShadow: `0 4px 24px rgba(${glowColor},0.35)`,
+                  transition: "all 0.3s ease",
+                  animation: "heroAgentGlow 3s ease-in-out infinite",
+                  "@keyframes heroAgentGlow": {
+                    "0%, 100%": {
+                      boxShadow: `0 4px 24px rgba(${glowColor},0.35)`,
+                    },
+                    "50%": {
+                      boxShadow: `0 4px 32px rgba(${glowColor},0.5)`,
+                    },
+                  },
+                  "&:hover": {
+                    transform: "translateY(-2px)",
+                    boxShadow: `0 6px 32px rgba(${glowColor},0.45)`,
+                  },
+                }}
+              >
+                Ask My AI Agent
+              </Button>
+
               <Button
                 variant="contained"
                 href="#contact"
