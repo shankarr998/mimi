@@ -140,7 +140,7 @@ export default function Hero() {
               {/* AI Agent CTA — primary standout */}
               <Button
                 component={Link}
-                href="/chat"
+                href="/"
                 variant="contained"
                 startIcon={<SmartToyOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{

@@ -17,20 +17,21 @@ import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useThemeMode } from "@/app/providers";
 
 const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
-  { label: "Chat", href: "/chat" },
+  { label: "Classic View", href: "/classic" },
+  { label: "Resume", href: "/resume.pdf", download: true },
+  { label: "GitHub", href: "https://github.com", target: "_blank" },
+  { label: "LinkedIn", href: "https://linkedin.com", target: "_blank" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const pathname = usePathname();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const { mode, toggleTheme } = useThemeMode();
@@ -50,14 +51,17 @@ export default function Navbar() {
         sx={{
           background: scrolled
             ? isLight
-              ? "rgba(251,251,253,0.72)"
-              : "rgba(0,0,0,0.72)"
+              ? isMobile ? theme.palette.background.default : "rgba(255,255,255,0.85)"
+              : isMobile ? theme.palette.background.default : "rgba(10,10,10,0.85)"
             : "transparent",
-          backdropFilter: scrolled ? "blur(20px) saturate(1.8)" : "none",
+          backdropFilter: scrolled ? "blur(32px) saturate(1.8)" : "none",
+          boxShadow: scrolled
+            ? isLight ? "0 4px 20px rgba(0,0,0,0.03)" : "0 4px 30px rgba(0,0,0,0.4)"
+            : "none",
           borderBottom: scrolled
-            ? `0.5px solid ${theme.palette.divider}`
-            : "0.5px solid transparent",
-          transition: "all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+            ? `1px solid ${theme.palette.divider}`
+            : "1px solid transparent",
+          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
         <Toolbar
@@ -70,8 +74,8 @@ export default function Navbar() {
           }}
         >
           <Typography
-            component="a"
-            href="#"
+            component={Link}
+            href="/"
             sx={{
               fontFamily: "var(--font-inter)",
               fontWeight: 600,
@@ -109,29 +113,51 @@ export default function Navbar() {
             </Box>
           ) : (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              {navLinks.map((link) => (
-                <Typography
-                  key={link.label}
-                  component="a"
-                  href={link.href}
-                  sx={{
-                    fontFamily: "var(--font-inter)",
-                    fontSize: "0.875rem",
-                    fontWeight: 400,
-                    color: "text.secondary",
-                    textDecoration: "none",
-                    px: 1.5,
-                    py: 0.75,
-                    borderRadius: 2,
-                    transition: "color 0.2s ease",
-                    "&:hover": {
-                      color: "text.primary",
-                    },
-                  }}
-                >
-                  {link.label}
-                </Typography>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Typography
+                    key={link.label}
+                    component={Link}
+                    href={link.href}
+                    target={link.target}
+                    download={link.download}
+                    rel={link.target === "_blank" ? "noopener noreferrer" : undefined}
+                    sx={{
+                      fontFamily: "var(--font-inter)",
+                      fontSize: "0.875rem",
+                      fontWeight: isActive ? 600 : 400,
+                      color: isActive ? "primary.main" : "text.secondary",
+                      textDecoration: "none",
+                      px: 1.5,
+                      py: 0.75,
+                      borderRadius: 2,
+                      transition: "all 0.2s ease",
+                      position: "relative",
+                      "&:hover": {
+                        color: isActive ? "primary.main" : "text.primary",
+                        bgcolor: isLight ? "rgba(0,113,227,0.04)" : "rgba(255,255,255,0.04)",
+                      },
+                      "&:focus-visible": {
+                        outline: `2px solid ${theme.palette.primary.main}`,
+                        outlineOffset: "2px",
+                      },
+                      "&::after": isActive ? {
+                        content: '""',
+                        position: "absolute",
+                        bottom: 0,
+                        left: "15%",
+                        right: "15%",
+                        height: "2px",
+                        bgcolor: "primary.main",
+                        borderRadius: "2px",
+                      } : {},
+                    }}
+                  >
+                    {link.label}
+                  </Typography>
+                );
+              })}
               <IconButton
                 onClick={toggleTheme}
                 aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
@@ -176,28 +202,41 @@ export default function Navbar() {
           </IconButton>
         </Box>
         <List sx={{ px: 2 }}>
-          {navLinks.map((link) => (
-            <ListItemButton
-              key={link.label}
-              component="a"
-              href={link.href}
-              onClick={() => setDrawerOpen(false)}
-              sx={{
-                borderRadius: 2,
-                mb: 0.5,
-              }}
-            >
-              <ListItemText
-                primary={link.label}
-                primaryTypographyProps={{
-                  fontFamily: "var(--font-inter)",
-                  fontWeight: 500,
-                  fontSize: "1.1rem",
-                  color: "text.primary",
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <ListItemButton
+                key={link.label}
+                component={Link}
+                href={link.href}
+                target={link.target}
+                download={link.download}
+                onClick={() => setDrawerOpen(false)}
+                selected={isActive}
+                sx={{
+                  borderRadius: 2,
+                  mb: 0.5,
+                  color: isActive ? "primary.main" : "text.primary",
+                  "&.Mui-selected": {
+                    bgcolor: isLight ? "rgba(0,113,227,0.08)" : "rgba(255,255,255,0.08)",
+                    "&:hover": {
+                      bgcolor: isLight ? "rgba(0,113,227,0.12)" : "rgba(255,255,255,0.12)",
+                    },
+                  },
                 }}
-              />
-            </ListItemButton>
-          ))}
+              >
+                <ListItemText
+                  primary={link.label}
+                  primaryTypographyProps={{
+                    fontFamily: "var(--font-inter)",
+                    fontWeight: isActive ? 600 : 500,
+                    fontSize: "1.1rem",
+                    color: "inherit",
+                  }}
+                />
+              </ListItemButton>
+            );
+          })}
         </List>
       </Drawer>
     </>

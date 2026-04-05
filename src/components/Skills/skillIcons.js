@@ -16,8 +16,25 @@ import {
   SiPrismic,
   SiSentry,
   SiGit,
+  SiAmazonaws,
+  SiOpenai,
+  SiMui,
+  SiTailwindcss,
+  SiStorybook,
+  SiVercel,
+  SiNetlify,
 } from "react-icons/si";
-import { FaAws } from "react-icons/fa";
+import { 
+  MdTranslate, 
+  MdLayers, 
+  MdArchitecture, 
+  MdOutlineLibraryBooks, 
+  MdSpeed, 
+  MdCode, 
+  MdIntegrationInstructions,
+  MdDns
+} from "react-icons/md";
+import { BiCodeBlock } from "react-icons/bi";
 
 const skillIcons = {
   "React.js": SiReact,
@@ -28,9 +45,10 @@ const skillIcons = {
   CSS3: SiCss,
   Redux: SiRedux,
   "GraphQL APIs": SiGraphql,
+  "REST APIs": MdDns,
   "Node.js": SiNodedotjs,
   Claude: SiClaude,
-  AWS: FaAws,
+  AWS: SiAmazonaws,
   PostgreSQL: SiPostgresql,
   LangChain: SiLangchain,
   Grafana: SiGrafana,
@@ -38,6 +56,17 @@ const skillIcons = {
   Prismic: SiPrismic,
   Sentry: SiSentry,
   Git: SiGit,
+  "Internationalization (i18n)": MdTranslate,
+  "Headless CMS": MdLayers,
+  "Component Libraries": SiMui,
+  "Internal UI Component Libraries": SiStorybook,
+  "Config-Driven UI Architecture": BiCodeBlock,
+  "Reusable Frameworks": MdOutlineLibraryBooks,
+  "Performance Optimization": MdSpeed,
+  "Core Web Vitals": MdSpeed,
+  "Code Reviews": MdCode,
+  "Maintainable & Scalable Architecture": MdArchitecture,
+  "End-to-End Integration": MdIntegrationInstructions,
 };
 
 export default skillIcons;
