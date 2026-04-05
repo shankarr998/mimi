@@ -16,7 +16,6 @@ import {
   SiPrismic,
   SiSentry,
   SiGit,
-  SiAmazonaws,
   SiOpenai,
   SiMui,
   SiTailwindcss,
@@ -24,6 +23,7 @@ import {
   SiVercel,
   SiNetlify,
 } from "react-icons/si";
+import { FaAws } from "react-icons/fa";
 import { 
   MdTranslate, 
   MdLayers, 
@@ -48,7 +48,7 @@ const skillIcons = {
   "REST APIs": MdDns,
   "Node.js": SiNodedotjs,
   Claude: SiClaude,
-  AWS: SiAmazonaws,
+  AWS: FaAws,
   PostgreSQL: SiPostgresql,
   LangChain: SiLangchain,
   Grafana: SiGrafana,
